@@ -985,6 +985,37 @@ nav .lbl{margin-top:14px}
 .lockb .btn{margin:0;width:100%;justify-content:center}
 @media (max-width:980px){.gbody.withtoc{grid-template-columns:1fr}.toc{display:none}.gpage.tab-mechs .grid{grid-template-columns:1fr!important}}
 @media (max-width:600px){.ghead{gap:12px}.ghead .emoji{width:48px;height:48px;font-size:26px}.gtr .title{font-size:24px}.gstats{grid-template-columns:1fr 1fr}}
+/* agents page (08.12): read-only board of agent tasks from data/agents.json */
+.page.wpage.agpage{max-width:none!important}
+.agpage .bcol{flex:1 1 0;min-width:190px}
+.agpage .bcol.st-editor{--hc:var(--accent)}.agpage .bcol.st-working{--hc:var(--work)}.agpage .bcol.st-queued{--hc:var(--test)}
+.agpage .bcol.st-owner{--hc:var(--sun)}.agpage .bcol.st-ready{--hc:var(--okt)}.agpage .bcol.st-paused{--hc:var(--ink3)}.agpage .bcol.st-done{--hc:var(--done)}
+.agpage .bch{min-height:30px}
+.agct{flex:1;min-width:0;font:600 14px/1.3 var(--sans);color:var(--ink);overflow-wrap:break-word}
+.agpage .bch .cnt{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+.agc{cursor:default;display:flex;flex-direction:column;gap:6px;transition:background-color .12s,box-shadow .12s}
+.agc.hold{background:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent)}
+.agc.hold:hover{background:color-mix(in srgb,var(--accent) 28%,var(--card))}
+.agh{display:flex;align-items:flex-start;gap:8px}
+.agt{flex:1;min-width:0;font-weight:600;color:var(--ink);overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.agn{flex:none;width:24px;height:22px;border-radius:6px;background:var(--test);color:var(--on);display:grid;place-items:center;font:700 12px/1 var(--sans);font-variant-numeric:tabular-nums}
+.agm .agtm{flex:none;margin-left:auto;min-width:52px;text-align:right;font:600 12px/1.4 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;overflow:visible}
+.agc.hold .agtm{color:var(--ink)}
+.agm{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink2)}
+.agm span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agm .agas{color:var(--ink3);flex:0 1 auto}
+.agm .agph{flex:none;max-width:calc(100% - 62px)}
+.ago{font-size:13px;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--sun) 14%,transparent);border-radius:8px;padding:6px 8px;overflow-wrap:break-word}
+.agnote{font-size:12px;line-height:1.4;color:var(--ink2);overflow-wrap:break-word}
+.agcm{display:flex;flex-wrap:wrap;gap:4px}
+.agcm code{font:500 11px/1 ui-monospace,Consolas,monospace;color:var(--ink2);background:var(--bg);border-radius:6px;padding:4px 6px}
+.aglive{align-self:flex-start;font-size:11px;font-weight:600;border-radius:6px;padding:3px 7px;color:var(--on);background:var(--sun)}
+.aglive.failed{background:var(--redo);color:var(--white)}
+.agupd{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.agerr{color:var(--redo)}
+.agempty{display:flex;gap:14px;align-items:center;justify-content:center;min-height:200px;background:var(--card);border-radius:14px;color:var(--ink2);font-size:15px}
+.agempty .back{margin:0}
+@media (max-width:700px){.agpage .board{flex-direction:column;align-items:stretch;overflow:visible}.agpage .bcol{flex:none;width:100%;min-width:0}.agpage .bcol.empty{display:none}}
 </style>
 </head>
 <body>
@@ -1094,7 +1125,7 @@ const PRIO = { "": "без приоритета", g: "низкий", y: "сре�
 const PRIO_NEXT = { "": "g", g: "y", y: "r", r: "" };
 const LEXP = new Set();
 const ALL = () => doc.pages.concat(doc.games, doc.mechs || []);
-const SPECIAL = new Set(["games", "mechs", "work", "ai", "sitestyle", "balance", "sounds"]);
+const SPECIAL = new Set(["games", "mechs", "work", "ai", "sitestyle", "balance", "sounds", "agents"]);
 const isBal = b => b.kind === "table" && /баланс|параметр/i.test(b.title || "") && !/истори/i.test(b.title || "");
 /* every balance table of every page in one place, editable, with the latest changes under each */
 function balanceHTML() {
@@ -1541,6 +1572,7 @@ function renderNav() {
     <div class="navgrow"></div>
     <div class="lbl"><span class="lbli">Работа</span></div>
     <div class="nl ${view === "work" ? "on" : ""}" data-go="work">🔥 <span class="t">Задачи</span><span class="c">${workNow().length + doc.mechs.filter(m => m.status === "work").length || ""}</span></div>
+    <div class="nl ${view === "agents" ? "on" : ""}" data-go="agents">🛰️ <span class="t">Агенты</span><span class="c" title="Ждёт тебя">${agWait() || ""}</span></div>
     <div class="nl ${view === "balance" ? "on" : ""}" data-go="balance">📊 <span class="t">Баланс</span></div>
     <div class="nl ${view === "sounds" ? "on" : ""}" data-go="sounds">🔊 <span class="t">Звуки</span><span class="c" title="Новых загрузок">${sndNewCount() || ""}</span></div>
     ${isOwner() ? `<div class="nl ${view === "ai" ? "on" : ""}" data-go="ai">🤖 <span class="t">Для ИИ</span><span class="c">${aiOpen() || ""}</span></div>` : ""}
@@ -1569,7 +1601,7 @@ function render() {
   LSset("cl_view", view); enterView();
   renderNav();
   const P = $("#page");
-  P.className = "page" + (isGamePage() ? " gpage tab-" + curTab() : view === "work" ? " wpage" : "");
+  P.className = "page" + (isGamePage() ? " gpage tab-" + curTab() : view === "work" ? " wpage" : view === "agents" ? " wpage agpage" : "");
   const banner = (REMOTE ? "" : `<div class="banner">Сейчас правки сохраняются только в этом браузере. <a onclick="askKey()">Подключить общий диз-док</a></div>`) + backBtn();
   if (view === "mechs") {
     const card = m => { const sum = (m.blocks.find(b => b.kind === "text") || {}).text || "";
@@ -1587,6 +1619,9 @@ function render() {
       <p class="hint" style="margin:0 0 6px;color:var(--ink2)">Все параметры всех механик на одной странице. Меняйте прямо здесь — изменение попадёт в историю механики.</p>` + balanceHTML();
   } else if (view === "sounds") {
     P.innerHTML = banner + soundsHTML();
+  } else if (view === "agents") {
+    P.innerHTML = banner + agHTML();
+    if (Date.now() - agAt > 60000) agLoad();
   } else if (view === "sitestyle") {
     P.innerHTML = banner + `<div class="head"><span class="emoji">🎨</span><h1 class="titleS">Стили сайта</h1></div>` + styleGuide();
   } else if (view === "ai") {
@@ -2222,6 +2257,86 @@ async function sndPull() {
   try { const { sha: s, data } = await sndGet(); if (s === sndSha || sndDirty) return; sndSha = s; SND = sndNorm(data); sndBase = clone(SND); render(); } catch (e) {}
 }
 if (REMOTE) setInterval(sndPull, 20000);
+
+/* ===== agents: data/agents.json written by board_sync.py (read-only page, refreshed every 60 s while it is open) =====
+   no file or an empty file = no agents, never an error; local mode reads localStorage cl_agents like cl_snd */
+const AG_PATH = "data/agents.json";
+const AG_COLS = [["editor", "В редакторе"], ["working", "Работает"], ["queued", "Очередь на редактор"], ["owner", "Ждёт тебя"], ["ready", "Готово к проверке"], ["paused", "Пауза"], ["done", "Готово"]];
+const AG_LIVE = { needs_input: "Ждёт ответа", failed: "Сбой" };
+let AG = null, agErr = "", agBusy = false, agAt = 0;
+const agSec = t => { if (t == null || t === "") return 0; const n = typeof t === "number" ? t : Date.parse(t) / 1000; return !isFinite(n) ? 0 : n > 1e12 ? n / 1000 : n; };
+const agDur = s => { s = Math.max(0, s); return s < 60 ? "<1 мин" : s < 3600 ? Math.floor(s / 60) + " мин" : s < 86400 ? Math.floor(s / 3600) + " ч" : Math.floor(s / 86400) + " д"; };
+async function agGet() {
+  if (!REMOTE) { const t = LS("cl_agents"); return t && t.trim() ? JSON.parse(t) : null; }
+  const r = await fetch(GH + "/contents/" + AG_PATH + "?ref=" + CFG.branch, { cache: "no-store", headers: { Authorization: "Bearer " + KEY, Accept: "application/vnd.github.raw" } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(r.status === 401 ? "ключ не подходит" : "GitHub " + r.status);
+  const t = await r.text(); return t.trim() ? JSON.parse(t) : null;
+}
+/* tasks may come as a list (agents.json) or as a map by id (board shape); the editor holder and queue fill in cards the board does not have */
+function agNorm(d) {
+  d = d && typeof d === "object" && !Array.isArray(d) ? d : {};
+  let ts = d.tasks || [];
+  if (!Array.isArray(ts)) ts = typeof ts === "object" ? Object.entries(ts).map(([id, t]) => ({ id, ...(t || {}) })) : [];
+  ts = ts.filter(t => t && typeof t === "object").map(t => ({ ...t, id: String(t.id ?? ""), state: AG_COLS.some(c => c[0] === t.state) ? t.state : "working" }));
+  const ed = d.editor && typeof d.editor === "object" ? d.editor : {};
+  const now = Date.now() / 1000;
+  const holder = ed.holder && typeof ed.holder === "object" && !(agSec(ed.holder.until) && agSec(ed.holder.until) < now) ? ed.holder : null;
+  const queue = Array.isArray(ed.queue) ? ed.queue.filter(q => q && typeof q === "object") : [];
+  const byId = id => id && ts.find(t => t.id === String(id));
+  if (holder && !byId(holder.task)) ts.push({ id: String(holder.task || ""), title: holder.task || holder.as || "", as: holder.as, session: holder.session, state: "editor", since: holder.since });
+  queue.forEach(q => { if (!byId(q.task)) ts.push({ id: String(q.task || ""), title: q.task || q.as || "", as: q.as, session: q.session, state: "queued", since: q.since }); });
+  const qi = t => { const i = queue.findIndex(q => (q.task && String(q.task) === t.id) || (!q.task && q.as === t.as && q.session === t.session)); return i < 0 ? 1e6 : i; };
+  const cols = {};
+  AG_COLS.forEach(([k]) => cols[k] = ts.filter(t => t.state === k));
+  cols.queued.sort((a, b) => qi(a) - qi(b) || agSec(a.since) - agSec(b.since));
+  cols.done.sort((a, b) => agSec(b.updated || b.since) - agSec(a.updated || a.since));
+  return { cols, holder, sessions: d.sessions && typeof d.sessions === "object" ? d.sessions : {}, updated: agSec(d.updated), n: ts.length };
+}
+const agWait = () => AG ? AG.cols.owner.length + AG.cols.ready.length : 0;
+async function agLoad() {
+  if (agBusy) return;
+  agBusy = true; const before = agWait();
+  try { AG = agNorm(await agGet()); agErr = ""; }
+  catch (e) { agErr = e instanceof SyntaxError ? "Файл агентов не читается" : "Нет связи с GitHub"; }
+  finally { agBusy = false; agAt = Date.now(); }
+  agDraw();
+  if (agWait() !== before && !typing()) renderNav();
+}
+function agCard(t, i, st) {
+  const now = Date.now() / 1000, live = AG_LIVE[(AG.sessions[t.session] || {}).state];
+  const hold = st === "editor" && AG.holder && (!AG.holder.task || String(AG.holder.task) === t.id);
+  const since = agSec(t.since) || agSec(t.updated);
+  const commits = (Array.isArray(t.commits) ? t.commits : []).filter(Boolean);
+  return `<div class="kc agc${hold ? " hold" : ""}"><div class="agh">${st === "queued" ? `<span class="agn">${i + 1}</span>` : ""}<b class="agt">${esc(t.title || t.id) || "Без названия"}</b></div>
+    ${t.phase || t.as || since ? `<div class="agm">${t.phase ? `<span class="agph">${esc(t.phase)}</span>` : ""}${t.as ? `<span class="agas">${esc(t.as)}</span>` : ""}${since ? `<span class="agtm">${agDur(now - since)}</span>` : ""}</div>` : ""}
+    ${live ? `<span class="aglive ${(AG.sessions[t.session] || {}).state}">${live}</span>` : ""}
+    ${t.owner_action ? `<div class="ago">${esc(t.owner_action)}</div>` : ""}
+    ${t.note ? `<div class="agnote">${esc(t.note)}</div>` : ""}
+    ${commits.length ? `<div class="agcm">${commits.map(c => `<code>${esc(String(c).slice(0, 7))}</code>`).join("")}</div>` : ""}</div>`;
+}
+function agBody() {
+  if (!AG) return agErr ? `<div class="agempty"><span class="agerr">${esc(agErr)}</span><button class="back" data-agretry>Повторить</button></div>` : `<div class="agempty">Загрузка</div>`;
+  if (!AG.n) return `<div class="agempty">Агентов нет</div>`;
+  return `<div class="card wide k-board"><div class="board">${AG_COLS.map(([k, name]) => { const l = AG.cols[k];
+    return `<div class="bcol agcol st-${k}${l.length ? "" : " empty"}"><div class="bch"><span class="agct">${name}</span><span class="cnt">${l.length}</span></div>${l.map((t, i) => agCard(t, i, k)).join("")}</div>`; }).join("")}</div></div>`;
+}
+function agUpd() {
+  if (!agAt || !AG) return "";
+  const at = AG.updated ? AG.updated : agAt / 1000, s = Date.now() / 1000 - at;
+  return (agErr && AG ? `<span class="agerr">Нет связи</span>` : "") + `<span>обновлено ${s < 60 ? "только что" : agDur(s) + " назад"}</span>`;
+}
+const agHTML = () => `<div class="whead"><h1 class="titleS">Агенты</h1><span class="sp"></span><span class="agupd" id="agupd">${agUpd()}</span></div><div id="agbody">${agBody()}</div>`;
+function agDraw() {
+  const b = $("#agbody"); if (!b || view !== "agents") return;
+  const bd = b.querySelector(".board"), x = bd ? bd.scrollLeft : 0;
+  b.innerHTML = agBody(); $("#agupd").innerHTML = agUpd();
+  const nb = b.querySelector(".board"); if (nb) nb.scrollLeft = x;
+}
+setInterval(() => { if (view === "agents" && !document.hidden) agLoad(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "agents" && Date.now() - agAt > 60000) agLoad(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-agretry]")) { e.stopPropagation(); agLoad(); } });
+
 
 /* ===== player: one sound at a time; private files come as blobs (cached for the session), links play directly ===== */
 const AUDC = new Map(), AUD = new Audio();
@@ -3396,6 +3511,7 @@ function lockScreen(err) {
   render(); askName(false);
   if (REMOTE) setInterval(pull, 20000);
   RT.start();
+  agLoad();
 })();
 </script>
 </body>
